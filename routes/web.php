@@ -1,8 +1,8 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -16,17 +16,9 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
-    // Dashboard Admin
-Route::get('/admin/dashboard', function () {
-    return '
-        <h1>Selamat datang, Admin!</h1>
-
-        <form action="/logout" method="POST">
-            ' . csrf_field() . '
-            <button type="submit">Logout</button>
-        </form>
-    ';
-})->middleware('auth');
+// Dashboard Admin
+Route::get('/admin/dashboard', [AdminController::class, 'index'])
+    ->middleware('auth');
 
 // Dashboard Manajer
 Route::get('/manajer/dashboard', function () {
