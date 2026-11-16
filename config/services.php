@@ -34,5 +34,8 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
-
+    'ekspedisi' => [
+    'url' => env('LAYANAN_URL'),
+    'api_key' => env('LAYANAN_API_KEY'),
+    ],
 ];
