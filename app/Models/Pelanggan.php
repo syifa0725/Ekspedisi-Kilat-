@@ -6,14 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pelanggan extends Model
 {
-    protected $table ='pelanggan';
-    protected $fillable =[
-        'Nama',
-        'Nomor_Telepon',
-        'Alamat'
+    protected $table = 'pelanggan';
+
+    protected $fillable = [
+        'nama',
+        'nomor_telepon',
+        'alamat'
     ];
+
     public function paket()
-{
-    return $this->hasMany(Paket::class, 'pelanggan_id');
-}
+    {
+        return $this->hasMany(Paket::class, 'pelanggan_id');
+    }
 }

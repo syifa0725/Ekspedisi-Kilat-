@@ -13,4 +13,9 @@ class Tarif extends Model
         'tarif_per_kg',
         'status_aktif'
     ];
+
+    public function paket()
+    {
+        return $this->hasMany(Paket::class, 'tarif_id');
+    }
 }

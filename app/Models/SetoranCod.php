@@ -14,4 +14,13 @@ class SetoranCod extends Model
         'jumlah_setoran',
         'tanggal_setoran'
     ];
+        public function paket()
+    {
+        return $this->belongsTo(Paket::class, 'paket_id');
+    }
+
+    public function admin()
+    {
+        return $this->belongsTo(User::class, 'admin_id');
+    }
 }

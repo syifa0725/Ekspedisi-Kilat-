@@ -30,24 +30,24 @@ class Paket extends Model
         'jumlah_gagal',
         'tanggal_masuk'
     ];
-    public function pelanggan()
-{
-    return $this->belongsTo(Pelanggan::class, 'pelanggan_id');
-}
-public function tarif()
-{
-    return $this->belongsTo(Tarif::class, 'tarif_id');
-}
-public function riwayatStatus()
-{
-    return $this->hasMany(RiwayatStatus::class, 'paket_id');
-}
-public function penugasan()
-{
-    return $this->hasMany(Penugasan::class, 'paket_id');
-}
-public function setoranCod()
-{
-    return $this->hasOne(SetoranCod::class, 'paket_id');
-}
+        public function pelanggan()
+    {
+        return $this->belongsTo(Pelanggan::class, 'pelanggan_id');
+    }
+    public function tarif()
+    {
+        return $this->belongsTo(Tarif::class, 'tarif_id');
+    }
+    public function riwayatStatus()
+    {
+        return $this->hasMany(RiwayatStatus::class, 'paket_id');
+    }
+    public function penugasan()
+    {
+        return $this->hasMany(Penugasan::class, 'paket_id');
+    }
+    public function setoranCod()
+    {
+        return $this->hasOne(SetoranCod::class, 'paket_id');
+    }
 }

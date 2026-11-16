@@ -36,4 +36,18 @@ class User extends Authenticatable
             'wajib_ganti_password' => 'boolean',
         ];
     }
+        public function penugasan()
+    {
+        return $this->hasMany(Penugasan::class, 'kurir_id');
+    }
+
+    public function riwayatStatus()
+    {
+        return $this->hasMany(RiwayatStatus::class, 'user_id');
+    }
+
+    public function setoranCod()
+    {
+        return $this->hasMany(SetoranCod::class, 'admin_id');
+    }
 }
