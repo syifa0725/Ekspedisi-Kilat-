@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\KurirController;
 use App\Http\Controllers\PaketController;
+use App\Http\Controllers\PenugasanController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -113,3 +114,23 @@ Route::put('/admin/paket/{id}', [PaketController::class, 'updatePaket'])
 Route::delete('/admin/paket/{id}', [PaketController::class, 'hapusPaket'])
     ->middleware('auth')
     ->name('admin.paket.hapus');
+
+// Manajemen Penugasan Kurir
+Route::get('/admin/penugasan', [PenugasanController::class, 'index'])
+    ->middleware('auth')
+    ->name('admin.penugasan.index');
+
+// Form tambah penugasan
+Route::get('/admin/penugasan/create', [PenugasanController::class, 'create'])
+    ->middleware('auth')
+    ->name('admin.penugasan.create');
+
+// Menyimpan penugasan
+Route::post('/admin/penugasan', [PenugasanController::class, 'store'])
+    ->middleware('auth')
+    ->name('admin.penugasan.store');
+
+// Membatalkan penugasan
+Route::delete('/admin/penugasan/{id}', [PenugasanController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('admin.penugasan.destroy');
