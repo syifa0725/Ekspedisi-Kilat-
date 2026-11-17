@@ -11,6 +11,7 @@ use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\RiwayatStatusController;
 use App\Http\Controllers\SetoranCodController;
 use App\Http\Controllers\ManajerController;
+use App\Http\Controllers\TarifController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -152,3 +153,20 @@ Route::get('/admin/setoran-cod', [SetoranCodController::class, 'index'])
 Route::post('/admin/setoran-cod', [SetoranCodController::class, 'store'])
     ->middleware(['auth', 'role:admin'])
     ->name('admin.setoran-cod.store');
+
+// Manajemen Tarif (khusus Manajer)
+Route::get('/manajer/tarif', [TarifController::class, 'index'])
+    ->middleware(['auth', 'role:manajer'])
+    ->name('manajer.tarif.index');
+
+Route::post('/manajer/tarif', [TarifController::class, 'store'])
+    ->middleware(['auth', 'role:manajer'])
+    ->name('manajer.tarif.store');
+
+Route::put('/manajer/tarif/{id}', [TarifController::class, 'update'])
+    ->middleware(['auth', 'role:manajer'])
+    ->name('manajer.tarif.update');
+
+Route::put('/manajer/tarif/{id}/status', [TarifController::class, 'toggleStatus'])
+    ->middleware(['auth', 'role:manajer'])
+    ->name('manajer.tarif.status');
