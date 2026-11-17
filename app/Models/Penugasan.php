@@ -14,11 +14,14 @@ class Penugasan extends Model
         'tanggal_penugasan',
         'status_penugasan'
     ];
-        public function paket()
+
+    // Relasi ke tabel paket
+    public function paket()
     {
         return $this->belongsTo(Paket::class, 'paket_id');
     }
 
+    // Relasi ke tabel users sebagai kurir
     public function kurir()
     {
         return $this->belongsTo(User::class, 'kurir_id');
