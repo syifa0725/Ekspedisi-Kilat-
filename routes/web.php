@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\KurirController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -48,4 +49,32 @@ Route::put('/admin/pelanggan/{id}', [PelangganController::class, 'update'])
 
 // Menghapus pelanggan
 Route::delete('/admin/pelanggan/{id}', [PelangganController::class, 'destroy'])
+    ->middleware('auth');
+
+// Menampilkan data kurir
+Route::get('/admin/kurir', [KurirController::class, 'index'])
+    ->middleware('auth');
+
+// Form tambah kurir
+Route::get('/admin/kurir/create', [KurirController::class, 'create'])
+    ->middleware('auth');
+
+// Menyimpan data kurir
+Route::post('/admin/kurir', [KurirController::class, 'store'])
+    ->middleware('auth');
+
+// Form edit kurir
+Route::get('/admin/kurir/{id}/edit', [KurirController::class, 'edit'])
+    ->middleware('auth');
+
+// Memperbarui data kurir
+Route::put('/admin/kurir/{id}', [KurirController::class, 'update'])
+    ->middleware('auth');
+
+// Mengubah status aktif kurir
+Route::put('/admin/kurir/{id}/status', [KurirController::class, 'toggleStatus'])
+    ->middleware('auth');
+
+// Reset password kurir
+Route::put('/admin/kurir/{id}/reset-password', [KurirController::class, 'resetPassword'])
     ->middleware('auth');
