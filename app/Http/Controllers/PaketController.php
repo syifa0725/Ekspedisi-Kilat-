@@ -330,4 +330,21 @@ class PaketController extends Controller
             ->route('admin.paket.index')
             ->with('success', 'Paket berhasil ditambahkan.');
     }
+
+    // Menghapus data paket
+    public function hapusPaket($id)
+    {
+        $paket = Paket::findOrFail($id);
+
+        // Menghapus riwayat status paket terlebih dahulu
+        RiwayatStatus::where('paket_id', $paket->id)->delete();
+
+        // Menghapus data paket
+        $paket->delete();
+
+        return redirect()
+            ->route('admin.paket.index')
+            ->with('success', 'Paket berhasil dihapus.');
+    }
+
 }

@@ -61,11 +61,13 @@
                                     <td>{{ $data->kota_tujuan }}</td>
                                     <td>{{ $data->berat }} kg</td>
                                     <td>Rp {{ number_format($data->ongkir, 0, ',', '.') }}</td>
+
                                     <td>
                                         <span class="badge bg-primary">
                                             {{ $data->status }}
                                         </span>
                                     </td>
+
                                     <td>
                                         <a href="{{ route('admin.paket.detail', $data->id) }}"
                                            class="btn btn-sm btn-info text-white mb-1">
@@ -76,6 +78,19 @@
                                            class="btn btn-sm btn-warning mb-1">
                                             Edit
                                         </a>
+
+                                        <form action="{{ route('admin.paket.hapus', $data->id) }}"
+                                              method="POST"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Yakin ingin menghapus paket ini?')">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="btn btn-sm btn-danger mb-1">
+                                                Hapus
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                             @empty

@@ -108,3 +108,8 @@ Route::get('/admin/paket/{id}/edit', [PaketController::class, 'halamanEdit'])
 Route::put('/admin/paket/{id}', [PaketController::class, 'updatePaket'])
     ->middleware('auth')
     ->name('admin.paket.update');
+
+
+Route::delete('/admin/paket/{id}', [PaketController::class, 'hapusPaket'])
+    ->middleware('auth')
+    ->name('admin.paket.hapus');
