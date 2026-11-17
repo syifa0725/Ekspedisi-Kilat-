@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\KurirController;
+use App\Http\Controllers\PaketController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -78,3 +79,18 @@ Route::put('/admin/kurir/{id}/status', [KurirController::class, 'toggleStatus'])
 // Reset password kurir
 Route::put('/admin/kurir/{id}/reset-password', [KurirController::class, 'resetPassword'])
     ->middleware('auth');
+
+// Menampilkan halaman manajemen paket
+Route::get('/admin/paket', [PaketController::class, 'halamanIndex'])
+    ->middleware('auth')
+    ->name('admin.paket.index');
+
+// Menampilkan halaman tambah paket
+Route::get('/admin/paket/tambah', [PaketController::class, 'halamanCreate'])
+    ->middleware('auth')
+    ->name('admin.paket.create');
+
+// Menyimpan paket baru dari halaman Admin
+Route::post('/admin/paket', [PaketController::class, 'simpanPaket'])
+    ->middleware('auth')
+    ->name('admin.paket.simpan');
