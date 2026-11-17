@@ -14,6 +14,18 @@
 
     <h3 class="mb-4">Detail Paket</h3>
 
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="card">
         <div class="card-body">
 
@@ -43,12 +55,50 @@
 
             <hr>
 
+            <h5>Perbarui Status Paket</h5>
+
+            <form action="{{ route('admin.paket.status', $paket->id) }}" method="POST">
+                @csrf
+
+                <div class="mb-3">
+                    <label class="form-label">Status Baru</label>
+
+                    <select name="status" id="status" class="form-select" required>
+                        <option value="">Pilih Status</option>
+                        <option value="Dikirim">Dikirim</option>
+                        <option value="Terkirim">Terkirim</option>
+                        <option value="Gagal Kirim">Gagal Kirim</option>
+                    </select>
+
+                    @error('status')
+                        <small class="text-danger">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Catatan</label>
+
+                    <textarea name="catatan" class="form-control" rows="3"
+                        placeholder="Masukkan catatan jika diperlukan"></textarea>
+
+                    @error('catatan')
+                        <small class="text-danger">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Simpan Status
+                </button>
+            </form>
+
+            <hr>
+
             <h5>Riwayat Status</h5>
 
             @forelse ($paket->riwayatStatus as $riwayat)
                 <div class="border rounded p-3 mb-2">
                     <strong>{{ $riwayat->status }}</strong>
-                    <p class="mb-1">{{ $riwayat->catatan }}</p>
+                    <p class="mb-1">{{ $riwayat->catatan ?? '-' }}</p>
                     <small>{{ $riwayat->tanggal_waktu }}</small>
                 </div>
             @empty

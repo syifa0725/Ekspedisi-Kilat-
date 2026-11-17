@@ -7,6 +7,7 @@ use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\KurirController;
 use App\Http\Controllers\PaketController;
 use App\Http\Controllers\PenugasanController;
+use App\Http\Controllers\RiwayatStatusController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -134,3 +135,8 @@ Route::post('/admin/penugasan', [PenugasanController::class, 'store'])
 Route::delete('/admin/penugasan/{id}', [PenugasanController::class, 'destroy'])
     ->middleware('auth')
     ->name('admin.penugasan.destroy');
+
+// Route untuk memperbarui status paket dan menyimpan riwayat perubahan status
+Route::post('/admin/paket/{id}/status', [RiwayatStatusController::class, 'update'])
+    ->middleware('auth')
+    ->name('admin.paket.status');
