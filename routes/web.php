@@ -8,6 +8,7 @@ use App\Http\Controllers\KurirController;
 use App\Http\Controllers\PaketController;
 use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\RiwayatStatusController;
+use App\Http\Controllers\SetoranCodController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -140,3 +141,12 @@ Route::delete('/admin/penugasan/{id}', [PenugasanController::class, 'destroy'])
 Route::post('/admin/paket/{id}/status', [RiwayatStatusController::class, 'update'])
     ->middleware('auth')
     ->name('admin.paket.status');
+
+// Route untuk manajemen setoran COD
+Route::get('/admin/setoran-cod', [SetoranCodController::class, 'index'])
+    ->middleware('auth')
+    ->name('admin.setoran-cod.index');
+
+Route::post('/admin/setoran-cod', [SetoranCodController::class, 'store'])
+    ->middleware('auth')
+    ->name('admin.setoran-cod.store');
