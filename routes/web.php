@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -9,6 +10,7 @@ use App\Http\Controllers\PaketController;
 use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\RiwayatStatusController;
 use App\Http\Controllers\SetoranCodController;
+use App\Http\Controllers\ManajerController;
 
 // Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -22,131 +24,131 @@ Route::post('/login', [AuthController::class, 'login'])
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
-// Dashboard Admin
+//Dashboard Admin
 Route::get('/admin/dashboard', [AdminController::class, 'index'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
 // Dashboard Manajer
-Route::get('/manajer/dashboard', function () {
-    return 'Selamat datang, Manajer!';
-})->middleware('auth');
+Route::get('/manajer/dashboard', [ManajerController::class, 'index'])
+    ->middleware(['auth', 'role:manajer']);
 
-// Menampilkan data pelanggan
+// Menampilkan data pelanggan(khusus admin)
 Route::get('/admin/pelanggan', [PelangganController::class, 'index'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Form tambah pelanggan
+// Form tambah pelanggan(khusus admin)
 Route::get('/admin/pelanggan/create', [PelangganController::class, 'create'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Menyimpan pelanggan
+// Menyimpan data pelanggan (khusus Admin)
 Route::post('/admin/pelanggan', [PelangganController::class, 'store'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Form edit pelanggan
+// Form edit pelanggan (khusus Admin)
 Route::get('/admin/pelanggan/{id}/edit', [PelangganController::class, 'edit'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Memperbarui pelanggan
+// Memperbarui data pelanggan (khusus Admin)
 Route::put('/admin/pelanggan/{id}', [PelangganController::class, 'update'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Menghapus pelanggan
+// Menghapus data pelanggan (khusus Admin)
 Route::delete('/admin/pelanggan/{id}', [PelangganController::class, 'destroy'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Menampilkan data kurir
+// Menampilkan data kurir (khusus Admin)
 Route::get('/admin/kurir', [KurirController::class, 'index'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Form tambah kurir
+// Form tambah kurir (khusus Admin)
 Route::get('/admin/kurir/create', [KurirController::class, 'create'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Menyimpan data kurir
+// Menyimpan data kurir (khusus Admin)
 Route::post('/admin/kurir', [KurirController::class, 'store'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Form edit kurir
+// Form edit kurir (khusus Admin)
 Route::get('/admin/kurir/{id}/edit', [KurirController::class, 'edit'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Memperbarui data kurir
+// Memperbarui data kurir (khusus Admin)
 Route::put('/admin/kurir/{id}', [KurirController::class, 'update'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Mengubah status aktif kurir
+// Mengubah status aktif/nonaktif kurir (khusus Admin)
 Route::put('/admin/kurir/{id}/status', [KurirController::class, 'toggleStatus'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Reset password kurir
+// Reset password kurir (khusus Admin)
 Route::put('/admin/kurir/{id}/reset-password', [KurirController::class, 'resetPassword'])
-    ->middleware('auth');
+    ->middleware(['auth', 'role:admin']);
 
-// Menampilkan halaman manajemen paket
+// Menampilkan halaman manajemen paket (khusus Admin)
 Route::get('/admin/paket', [PaketController::class, 'halamanIndex'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.paket.index');
 
-// Menampilkan halaman tambah paket
+// Menampilkan form tambah paket (khusus Admin)
 Route::get('/admin/paket/tambah', [PaketController::class, 'halamanCreate'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.paket.create');
 
-// Menyimpan paket baru dari halaman Admin
-Route::post('/admin/paket', [PaketController::class, 'simpanPaket'])
-    ->middleware('auth')
-    ->name('admin.paket.simpan');
+// Menyimpan paket baru (khusus Admin)
+Route::post('/admin/paket', [PaketController::class, 'store'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('admin.paket.store');
 
+// Menampilkan detail paket (khusus Admin)
 Route::get('/admin/paket/{id}', [PaketController::class, 'halamanDetail'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.paket.detail');
 
-// Menampilkan form edit paket
+// Menampilkan form edit paket (khusus Admin)
 Route::get('/admin/paket/{id}/edit', [PaketController::class, 'halamanEdit'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.paket.edit');
 
-// Memperbarui data paket
-Route::put('/admin/paket/{id}', [PaketController::class, 'updatePaket'])
-    ->middleware('auth')
+// Memperbarui data paket (khusus Admin)
+Route::put('/admin/paket/{id}', [PaketController::class, 'update'])
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.paket.update');
 
-
-Route::delete('/admin/paket/{id}', [PaketController::class, 'hapusPaket'])
-    ->middleware('auth')
-    ->name('admin.paket.hapus');
+// Menghapus paket (khusus Admin)
+Route::delete('/admin/paket/{id}', [PaketController::class, 'destroy'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('admin.paket.destroy');
 
 // Manajemen Penugasan Kurir
 Route::get('/admin/penugasan', [PenugasanController::class, 'index'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.penugasan.index');
 
 // Form tambah penugasan
 Route::get('/admin/penugasan/create', [PenugasanController::class, 'create'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.penugasan.create');
 
 // Menyimpan penugasan
 Route::post('/admin/penugasan', [PenugasanController::class, 'store'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.penugasan.store');
 
 // Membatalkan penugasan
 Route::delete('/admin/penugasan/{id}', [PenugasanController::class, 'destroy'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.penugasan.destroy');
 
-// Route untuk memperbarui status paket dan menyimpan riwayat perubahan status
+// Memperbarui status paket dan menyimpan riwayat
 Route::post('/admin/paket/{id}/status', [RiwayatStatusController::class, 'update'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.paket.status');
 
-// Route untuk manajemen setoran COD
+// Manajemen Setoran COD
 Route::get('/admin/setoran-cod', [SetoranCodController::class, 'index'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.setoran-cod.index');
 
 Route::post('/admin/setoran-cod', [SetoranCodController::class, 'store'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin'])
     ->name('admin.setoran-cod.store');
