@@ -94,3 +94,7 @@ Route::get('/admin/paket/tambah', [PaketController::class, 'halamanCreate'])
 Route::post('/admin/paket', [PaketController::class, 'simpanPaket'])
     ->middleware('auth')
     ->name('admin.paket.simpan');
+
+Route::get('/admin/paket/{id}', [PaketController::class, 'halamanDetail'])
+    ->middleware('auth')
+    ->name('admin.paket.detail');

@@ -15,16 +15,22 @@
 
     <div class="container mt-4">
 
-            <div class="d-flex justify-content-between align-items-center">
-        <div>
-            <h2>Manajemen Paket</h2>
-            <p>Daftar seluruh paket yang masuk ke Ekspedisi Kilat.</p>
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2>Manajemen Paket</h2>
+                <p>Daftar seluruh paket yang masuk ke Ekspedisi Kilat.</p>
+            </div>
+
+            <a href="{{ route('admin.paket.create') }}" class="btn btn-primary">
+                + Tambah Paket
+            </a>
         </div>
 
-        <a href="{{ route('admin.paket.create') }}" class="btn btn-primary">
-            + Tambah Paket
-        </a>
-    </div>
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
 
         <div class="card shadow-sm mt-4">
             <div class="card-body">
@@ -41,6 +47,7 @@
                                 <th>Berat</th>
                                 <th>Ongkir</th>
                                 <th>Status</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
 
@@ -59,10 +66,16 @@
                                             {{ $data->status }}
                                         </span>
                                     </td>
+                                    <td>
+                                        <a href="{{ route('admin.paket.detail', $data->id) }}"
+                                           class="btn btn-sm btn-info text-white">
+                                            Detail
+                                        </a>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center">
+                                    <td colspan="9" class="text-center">
                                         Belum ada data paket.
                                     </td>
                                 </tr>

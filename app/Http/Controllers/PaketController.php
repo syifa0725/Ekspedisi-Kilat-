@@ -126,6 +126,15 @@ class PaketController extends Controller
         return view('admin.paket.index', compact('paket'));
     }
 
+    // Menampilkan detail paket untuk Admin
+    public function halamanDetail($id)
+    {
+        $paket = Paket::with(['pelanggan', 'riwayatStatus'])
+            ->findOrFail($id);
+
+        return view('admin.paket.detail', compact('paket'));
+    }
+
     // Menampilkan halaman form tambah paket
     public function halamanCreate()
     {
