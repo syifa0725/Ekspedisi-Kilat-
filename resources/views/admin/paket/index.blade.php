@@ -79,7 +79,7 @@
                                             Edit
                                         </a>
 
-                                        <form action="{{ route('admin.paket.hapus', $data->id) }}"
+                                        <form action="{{ route('admin.paket.destroy', $data->id) }}"
                                               method="POST"
                                               class="d-inline"
                                               onsubmit="return confirm('Yakin ingin menghapus paket ini?')">

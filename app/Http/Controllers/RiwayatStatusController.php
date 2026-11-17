@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Paket;
 use App\Models\RiwayatStatus;
+use Illuminate\Support\Facades\DB;
 
 class RiwayatStatusController extends Controller
 {
@@ -15,20 +16,23 @@ class RiwayatStatusController extends Controller
             'catatan' => 'required_if:status,Gagal Kirim|nullable|string',
         ]);
 
-        $paket = Paket::findOrFail($id);
+                DB::transaction(function () use ($request, $id) {
 
-        $paket->update([
-            'status' => $request->status,
-        ]);
+            $paket = Paket::findOrFail($id);
 
-        RiwayatStatus::create([
-            'paket_id' => $paket->id,
-            'user_id' => auth()->id(),
-            'status' => $request->status,
-            'catatan' => $request->catatan,
-            'tanggal_waktu' => now(),
-        ]);
+            $paket->update([
+                'status' => $request->status,
+            ]);
 
+            RiwayatStatus::create([
+                'paket_id' => $paket->id,
+                'user_id' => auth()->id(),
+                'status' => $request->status,
+                'catatan' => $request->catatan,
+                'tanggal_waktu' => now(),
+            ]);
+
+        });
         return back()->with('success', 'Status paket berhasil diperbarui.');
     }
 }

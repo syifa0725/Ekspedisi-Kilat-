@@ -104,7 +104,7 @@ class PaketController extends Controller
 
         RiwayatStatus::create([
             'paket_id' => $paket->id,
-            'user_id' => 1,
+            'user_id' => auth()->id(),
             'status' => 'Diterima',
             'catatan' => 'Paket baru diterima',
             'tanggal_waktu' => now(),
