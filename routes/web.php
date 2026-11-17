@@ -98,3 +98,13 @@ Route::post('/admin/paket', [PaketController::class, 'simpanPaket'])
 Route::get('/admin/paket/{id}', [PaketController::class, 'halamanDetail'])
     ->middleware('auth')
     ->name('admin.paket.detail');
+
+// Menampilkan form edit paket
+Route::get('/admin/paket/{id}/edit', [PaketController::class, 'halamanEdit'])
+    ->middleware('auth')
+    ->name('admin.paket.edit');
+
+// Memperbarui data paket
+Route::put('/admin/paket/{id}', [PaketController::class, 'updatePaket'])
+    ->middleware('auth')
+    ->name('admin.paket.update');

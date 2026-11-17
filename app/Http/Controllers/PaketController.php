@@ -135,6 +135,99 @@ class PaketController extends Controller
         return view('admin.paket.detail', compact('paket'));
     }
 
+    // Menampilkan halaman form edit paket
+    public function halamanEdit($id)
+    {
+        $paket = Paket::findOrFail($id);
+        $pelanggan = Pelanggan::all();
+
+        return view('admin.paket.edit', compact('paket', 'pelanggan'));
+    }
+
+    // Memperbarui data paket
+    public function updatePaket(
+        Request $request,
+        $id,
+        EkspedisiService $ekspedisiService,
+        TarifService $tarifService
+    ) {
+        $request->validate([
+            'pelanggan_id' => 'required|exists:pelanggan,id',
+            'nama_penerima' => 'required',
+            'telepon_penerima' => 'required',
+            'alamat_penerima' => 'required',
+            'kota_tujuan' => 'required',
+            'berat' => 'required|numeric|min:0.1',
+            'jenis_layanan' => 'required|in:Reguler,Express',
+            'nilai_cod' => 'nullable|numeric|min:0',
+            'metode_pembayaran' => 'required|in:Tunai,Transfer',
+        ]);
+
+        $paket = Paket::findOrFail($id);
+
+        // Mencari zona tujuan
+        $hasilZona = $ekspedisiService->getZona($request->kota_tujuan);
+
+        if (!$hasilZona || !isset($hasilZona['zona'])) {
+            return back()
+                ->withInput()
+                ->withErrors(['kota_tujuan' => 'Zona tujuan tidak ditemukan.']);
+        }
+
+        $zona = $hasilZona['zona'];
+
+        // Menghitung ulang ongkir
+        $hasilTarif = $tarifService->hitungOngkir(
+            $zona,
+            $request->berat,
+            $request->jenis_layanan
+        );
+
+        if (!$hasilTarif) {
+            return back()
+                ->withInput()
+                ->withErrors(['berat' => 'Tarif untuk zona ini belum tersedia.']);
+        }
+
+        $tarif = Tarif::where('zona', $zona)
+            ->where('status_aktif', true)
+            ->first();
+
+        if (!$tarif) {
+            return back()
+                ->withInput()
+                ->withErrors(['kota_tujuan' => 'Tarif zona tujuan belum tersedia.']);
+        }
+
+        // Menghitung biaya COD
+        $nilaiCod = $request->nilai_cod ?? 0;
+        $biayaCod = $nilaiCod > 0
+            ? max(2000, $nilaiCod * 0.02)
+            : 0;
+
+        // Memperbarui data paket
+        $paket->update([
+            'pelanggan_id' => $request->pelanggan_id,
+            'tarif_id' => $tarif->id,
+            'nama_penerima' => $request->nama_penerima,
+            'telepon_penerima' => $request->telepon_penerima,
+            'alamat_penerima' => $request->alamat_penerima,
+            'kota_tujuan' => $request->kota_tujuan,
+            'zona' => $zona,
+            'berat' => $request->berat,
+            'berat_tagihan' => $hasilTarif['berat_tagihan'],
+            'jenis_layanan' => $request->jenis_layanan,
+            'ongkir' => $hasilTarif['ongkir'],
+            'nilai_cod' => $nilaiCod,
+            'biaya_cod' => $biayaCod,
+            'metode_pembayaran' => $request->metode_pembayaran,
+        ]);
+
+        return redirect()
+            ->route('admin.paket.index')
+            ->with('success', 'Paket berhasil diperbarui.');
+    }
+
     // Menampilkan halaman form tambah paket
     public function halamanCreate()
     {
@@ -149,7 +242,6 @@ class PaketController extends Controller
         EkspedisiService $ekspedisiService,
         TarifService $tarifService
     ) {
-        // Validasi data
         $request->validate([
             'pelanggan_id' => 'required|exists:pelanggan,id',
             'nama_penerima' => 'required',
@@ -162,7 +254,6 @@ class PaketController extends Controller
             'metode_pembayaran' => 'required|in:Tunai,Transfer',
         ]);
 
-        // Mencari zona tujuan
         $hasilZona = $ekspedisiService->getZona($request->kota_tujuan);
 
         if (!$hasilZona || !isset($hasilZona['zona'])) {
@@ -173,7 +264,6 @@ class PaketController extends Controller
 
         $zona = $hasilZona['zona'];
 
-        // Menghitung ongkir
         $hasilTarif = $tarifService->hitungOngkir(
             $zona,
             $request->berat,
@@ -186,7 +276,6 @@ class PaketController extends Controller
                 ->withErrors(['berat' => 'Tarif untuk zona ini belum tersedia.']);
         }
 
-        // Mengambil tarif aktif
         $tarif = Tarif::where('zona', $zona)
             ->where('status_aktif', true)
             ->first();
@@ -197,7 +286,6 @@ class PaketController extends Controller
                 ->withErrors(['kota_tujuan' => 'Tarif zona tujuan belum tersedia.']);
         }
 
-        // Membuat nomor resi otomatis
         $nomorResi = 'PKE-' . now()->format('ymd') . '-' . str_pad(
             Paket::whereDate('tanggal_masuk', today())->count() + 1,
             4,
@@ -205,13 +293,11 @@ class PaketController extends Controller
             STR_PAD_LEFT
         );
 
-        // Menghitung biaya COD
         $nilaiCod = $request->nilai_cod ?? 0;
         $biayaCod = $nilaiCod > 0
             ? max(2000, $nilaiCod * 0.02)
             : 0;
 
-        // Menyimpan paket
         $paket = Paket::create([
             'pelanggan_id' => $request->pelanggan_id,
             'tarif_id' => $tarif->id,
@@ -232,7 +318,6 @@ class PaketController extends Controller
             'tanggal_masuk' => now(),
         ]);
 
-        // Menyimpan riwayat status pertama
         RiwayatStatus::create([
             'paket_id' => $paket->id,
             'user_id' => auth()->id(),

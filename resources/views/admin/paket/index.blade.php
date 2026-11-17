@@ -68,8 +68,13 @@
                                     </td>
                                     <td>
                                         <a href="{{ route('admin.paket.detail', $data->id) }}"
-                                           class="btn btn-sm btn-info text-white">
+                                           class="btn btn-sm btn-info text-white mb-1">
                                             Detail
+                                        </a>
+
+                                        <a href="{{ route('admin.paket.edit', $data->id) }}"
+                                           class="btn btn-sm btn-warning mb-1">
+                                            Edit
                                         </a>
                                     </td>
                                 </tr>
