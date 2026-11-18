@@ -9,6 +9,17 @@ use Illuminate\Support\Facades\DB;
 
 class RiwayatStatusController extends Controller
 {
+    // Menampilkan seluruh riwayat pengiriman
+    public function index()
+    {
+        $riwayat = RiwayatStatus::with(['paket', 'user'])
+            ->latest('tanggal_waktu')
+            ->get();
+
+        return view('admin.riwayat.index', compact('riwayat'));
+    }
+
+    // Memperbarui status paket
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -16,8 +27,7 @@ class RiwayatStatusController extends Controller
             'catatan' => 'required_if:status,Gagal Kirim|nullable|string',
         ]);
 
-                DB::transaction(function () use ($request, $id) {
-
+        DB::transaction(function () use ($request, $id) {
             $paket = Paket::findOrFail($id);
 
             $paket->update([
@@ -31,8 +41,8 @@ class RiwayatStatusController extends Controller
                 'catatan' => $request->catatan,
                 'tanggal_waktu' => now(),
             ]);
-
         });
+
         return back()->with('success', 'Status paket berhasil diperbarui.');
     }
 }
