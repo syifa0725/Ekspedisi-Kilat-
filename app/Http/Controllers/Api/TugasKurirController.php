@@ -4,76 +4,78 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Penugasan;
+use App\Models\RiwayatStatus;
 
 class TugasKurirController extends Controller
 {
-    // Menampilkan daftar tugas kurir yang sedang login
+    // Menampilkan daftar tugas kurir
     public function index(Request $request)
     {
-        // Mengambil ID kurir yang sedang login
         $kurirId = $request->user()->id;
 
-        // Mengambil tugas berdasarkan ID kurir
         $tugas = Penugasan::with('paket')
             ->where('kurir_id', $kurirId)
             ->get();
 
-        // Mengirim daftar tugas dalam bentuk JSON
         return response()->json([
             'message' => 'Daftar tugas berhasil ditampilkan.',
             'data' => $tugas
         ], 200);
     }
-    // Memperbarui status paket oleh kurir
-public function updateStatus(Request $request, $id)
-{
-    // Memeriksa data yang dikirim
-    $request->validate([
-        'status' => 'required|in:Terkirim,Gagal Kirim',
-        'catatan' => 'required_if:status,Gagal Kirim'
-    ]);
-
-    // Mencari tugas milik kurir yang sedang login
-    $tugas = Penugasan::where('kurir_id', $request->user()->id)
-        ->where('paket_id', $id)
-        ->first();
-
-    // Memastikan tugas ditemukan
-    if (!$tugas) {
-        return response()->json([
-            'message' => 'Paket tidak ditemukan dalam tugas Anda.'
-        ], 404);
-    }
-
-    // Mengambil data paket
-    $paket = $tugas->paket;
-
-    // Memastikan paket sedang dalam proses pengiriman
-    if (!$paket || $paket->status !== 'Dikirim') {
-        return response()->json([
-            'message' => 'Paket tidak dapat diperbarui.'
-        ], 422);
-    }
 
     // Memperbarui status paket
-    $paket->update([
-        'status' => $request->status
-    ]);
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:Terkirim,Gagal Kirim',
+            'catatan' => 'required_if:status,Gagal Kirim|nullable|string'
+        ]);
 
-    // Menyimpan riwayat perubahan status
-    \App\Models\RiwayatStatus::create([
-        'paket_id' => $paket->id,
-        'user_id' => $request->user()->id,
-        'status' => $request->status,
-        'catatan' => $request->catatan,
-        'tanggal_waktu' => now()
-    ]);
+        $tugas = Penugasan::where('kurir_id', $request->user()->id)
+            ->where('paket_id', $id)
+            ->where('status_penugasan', 'Aktif')
+            ->first();
 
-    // Mengirim respons berhasil
-    return response()->json([
-        'message' => 'Status paket berhasil diperbarui.',
-        'data' => $paket
-    ], 200);
-}
+        if (!$tugas) {
+            return response()->json([
+                'message' => 'Paket tidak ditemukan dalam tugas aktif Anda.'
+            ], 404);
+        }
+
+        $paket = $tugas->paket;
+
+        if (!$paket || $paket->status !== 'Dikirim') {
+            return response()->json([
+                'message' => 'Paket tidak dapat diperbarui.'
+            ], 422);
+        }
+
+        DB::transaction(function () use ($request, $tugas, $paket) {
+            $paket->update([
+                'status' => $request->status
+            ]);
+
+            // Jika paket berhasil dikirim, tugas kurir selesai
+            if ($request->status === 'Terkirim') {
+                $tugas->update([
+                    'status_penugasan' => 'Selesai'
+                ]);
+            }
+
+            RiwayatStatus::create([
+                'paket_id' => $paket->id,
+                'user_id' => $request->user()->id,
+                'status' => $request->status,
+                'catatan' => $request->catatan,
+                'tanggal_waktu' => now()
+            ]);
+        });
+
+        return response()->json([
+            'message' => 'Status paket berhasil diperbarui.',
+            'data' => $paket->fresh()
+        ], 200);
+    }
 }
