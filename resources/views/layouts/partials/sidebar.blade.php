@@ -1,3 +1,4 @@
+
 <aside class="sidebar">
 
     <div class="sidebar-brand">
@@ -21,6 +22,11 @@
             Data Pengiriman
         </a>
 
+        <a href="{{ route('admin.riwayat.index') }}"
+           class="{{ request()->routeIs('admin.riwayat.*') ? 'active' : '' }}">
+            Riwayat Pengiriman
+        </a>
+
         <a href="/admin/pelanggan">
             Data Pelanggan
         </a>
@@ -29,7 +35,8 @@
             Data Kurir
         </a>
 
-        <a href="#">
+        <a href="{{ route('admin.tarif.index') }}"
+           class="{{ request()->routeIs('admin.tarif.*') ? 'active' : '' }}">
             Zona dan Tarif
         </a>
 
