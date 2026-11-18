@@ -1,41 +1,32 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Pelanggan - Ekspedisi Kilat</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+@extends('layouts.admin')
 
-    <nav class="navbar navbar-dark bg-primary px-4">
-        <span class="navbar-brand">Ekspedisi Kilat - Admin</span>
-    </nav>
+@section('title', 'Data Pelanggan')
 
-    <div class="container mt-4">
+@section('content')
 
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h2>Data Pelanggan</h2>
-                <p>Daftar seluruh pelanggan Ekspedisi Kilat.</p>
-            </div>
-
-            <a href="{{ url('/admin/pelanggan/create') }}" class="btn btn-primary">
-                + Tambah Pelanggan
-            </a>
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2>Data Pelanggan</h2>
+            <p>Daftar seluruh pelanggan Ekspedisi Kilat.</p>
         </div>
 
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
+        <a href="{{ url('/admin/pelanggan/create') }}" class="btn btn-primary">
+            + Tambah Pelanggan
+        </a>
+    </div>
 
-        <div class="card shadow-sm mt-4">
-            <div class="card-body">
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
 
-                <table class="table table-bordered table-striped">
+    <div class="card shadow-sm mt-4 border-0">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle">
                     <thead class="table-primary">
                         <tr>
                             <th>No</th>
@@ -62,7 +53,6 @@
                                     <form action="{{ url('/admin/pelanggan/' . $data->id) }}"
                                           method="POST"
                                           class="d-inline">
-
                                         @csrf
                                         @method('DELETE')
 
@@ -88,5 +78,4 @@
         </div>
     </div>
 
-</body>
-</html>
+@endsection

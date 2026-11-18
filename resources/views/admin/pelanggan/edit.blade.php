@@ -1,18 +1,25 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Pelanggan - Ekspedisi Kilat</title>
+@extends('layouts.admin')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+@section('title', 'Edit Pelanggan')
 
-    <div class="container mt-5">
-        <div class="card shadow p-4">
-            <h3>Edit Pelanggan</h3>
+@section('content')
+
+    <h2>Edit Pelanggan</h2>
+    <p>Perbarui informasi pelanggan yang sudah terdaftar.</p>
+
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-body">
+
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <form action="{{ url('/admin/pelanggan/' . $pelanggan->id) }}" method="POST">
                 @csrf
@@ -20,26 +27,42 @@
 
                 <div class="mb-3">
                     <label class="form-label">Nama Pelanggan</label>
-                    <input type="text" name="nama" class="form-control"
-                        value="{{ $pelanggan->nama }}" required>
+                    <input type="text"
+                           name="nama"
+                           class="form-control"
+                           value="{{ old('nama', $pelanggan->nama) }}"
+                           required>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Nomor Telepon</label>
-                    <input type="text" name="nomor_telepon" class="form-control"
-                        value="{{ $pelanggan->nomor_telepon }}" required>
+                    <input type="text"
+                           name="nomor_telepon"
+                           class="form-control"
+                           value="{{ old('nomor_telepon', $pelanggan->nomor_telepon) }}"
+                           required>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Alamat</label>
-                    <textarea name="alamat" class="form-control" rows="3" required>{{ $pelanggan->alamat }}</textarea>
+                    <textarea name="alamat"
+                              class="form-control"
+                              rows="3"
+                              required>{{ old('alamat', $pelanggan->alamat) }}</textarea>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-                <a href="{{ url('/admin/pelanggan') }}" class="btn btn-secondary">Kembali</a>
+                <button type="submit" class="btn btn-primary">
+                    Simpan Perubahan
+                </button>
+
+                <a href="{{ url('/admin/pelanggan') }}"
+                   class="btn btn-secondary">
+                    Kembali
+                </a>
+
             </form>
+
         </div>
     </div>
 
-</body>
-</html>
+@endsection
