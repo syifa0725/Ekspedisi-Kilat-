@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\Paket;
 use App\Models\Tarif;
@@ -145,7 +146,7 @@ class PaketController extends Controller
     }
 
     // Memperbarui data paket
-    public function updatePaket(
+    public function update(
         Request $request,
         $id,
         EkspedisiService $ekspedisiService,
@@ -165,18 +166,15 @@ class PaketController extends Controller
 
         $paket = Paket::findOrFail($id);
 
-        // Mencari zona tujuan
         $hasilZona = $ekspedisiService->getZona($request->kota_tujuan);
 
         if (!$hasilZona || !isset($hasilZona['zona'])) {
-            return back()
-                ->withInput()
+            return back()->withInput()
                 ->withErrors(['kota_tujuan' => 'Zona tujuan tidak ditemukan.']);
         }
 
         $zona = $hasilZona['zona'];
 
-        // Menghitung ulang ongkir
         $hasilTarif = $tarifService->hitungOngkir(
             $zona,
             $request->berat,
@@ -184,8 +182,7 @@ class PaketController extends Controller
         );
 
         if (!$hasilTarif) {
-            return back()
-                ->withInput()
+            return back()->withInput()
                 ->withErrors(['berat' => 'Tarif untuk zona ini belum tersedia.']);
         }
 
@@ -194,18 +191,15 @@ class PaketController extends Controller
             ->first();
 
         if (!$tarif) {
-            return back()
-                ->withInput()
+            return back()->withInput()
                 ->withErrors(['kota_tujuan' => 'Tarif zona tujuan belum tersedia.']);
         }
 
-        // Menghitung biaya COD
         $nilaiCod = $request->nilai_cod ?? 0;
         $biayaCod = $nilaiCod > 0
             ? max(2000, $nilaiCod * 0.02)
             : 0;
 
-        // Memperbarui data paket
         $paket->update([
             'pelanggan_id' => $request->pelanggan_id,
             'tarif_id' => $tarif->id,
@@ -257,8 +251,7 @@ class PaketController extends Controller
         $hasilZona = $ekspedisiService->getZona($request->kota_tujuan);
 
         if (!$hasilZona || !isset($hasilZona['zona'])) {
-            return back()
-                ->withInput()
+            return back()->withInput()
                 ->withErrors(['kota_tujuan' => 'Zona tujuan tidak ditemukan.']);
         }
 
@@ -271,8 +264,7 @@ class PaketController extends Controller
         );
 
         if (!$hasilTarif) {
-            return back()
-                ->withInput()
+            return back()->withInput()
                 ->withErrors(['berat' => 'Tarif untuk zona ini belum tersedia.']);
         }
 
@@ -281,8 +273,7 @@ class PaketController extends Controller
             ->first();
 
         if (!$tarif) {
-            return back()
-                ->withInput()
+            return back()->withInput()
                 ->withErrors(['kota_tujuan' => 'Tarif zona tujuan belum tersedia.']);
         }
 
@@ -331,20 +322,54 @@ class PaketController extends Controller
             ->with('success', 'Paket berhasil ditambahkan.');
     }
 
-    // Menghapus data paket
-    public function hapusPaket($id)
+    // Mengubah status paket menjadi Transit
+    public function ubahStatusTransit($id)
     {
         $paket = Paket::findOrFail($id);
 
-        // Menghapus riwayat status paket terlebih dahulu
-        RiwayatStatus::where('paket_id', $paket->id)->delete();
+        if ($paket->status !== 'Diterima') {
+            return back()->with('error', 'Hanya paket berstatus Diterima yang dapat diubah menjadi Transit.');
+        }
 
-        // Menghapus data paket
-        $paket->delete();
+        DB::transaction(function () use ($paket) {
+            $paket->update(['status' => 'Transit']);
+
+            RiwayatStatus::create([
+                'paket_id' => $paket->id,
+                'user_id' => auth()->id(),
+                'status' => 'Transit',
+                'catatan' => 'Paket masuk ke proses transit',
+                'tanggal_waktu' => now(),
+            ]);
+        });
+
+        return back()->with('success', 'Status paket berhasil diubah menjadi Transit.');
+    }
+
+    // Menghapus data paket
+    public function destroy($id)
+    {
+        $paket = Paket::findOrFail($id);
+
+        // Cek apakah paket sudah memiliki penugasan
+        $adaPenugasan = \App\Models\Penugasan::where(
+            'paket_id',
+            $paket->id
+        )->exists();
+
+        if ($adaPenugasan) {
+            return redirect()
+                ->route('admin.paket.index')
+                ->with('error', 'Paket tidak dapat dihapus karena sudah memiliki riwayat penugasan kurir.');
+        }
+
+        DB::transaction(function () use ($paket) {
+            RiwayatStatus::where('paket_id', $paket->id)->delete();
+            $paket->delete();
+        });
 
         return redirect()
             ->route('admin.paket.index')
             ->with('success', 'Paket berhasil dihapus.');
     }
-
 }

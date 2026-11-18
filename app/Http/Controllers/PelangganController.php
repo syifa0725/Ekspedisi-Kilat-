@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PelangganController extends Controller
 {
     // Menampilkan semua data pelanggan
     public function index()
     {
-        $pelanggan = Pelanggan::all();
+        $pelanggan = Pelanggan::latest()->get();
 
         return view('admin.pelanggan.index', compact('pelanggan'));
     }
@@ -74,13 +75,17 @@ class PelangganController extends Controller
     {
         $pelanggan = Pelanggan::findOrFail($id);
 
-        // Memeriksa apakah pelanggan sudah memiliki paket
-        if ($pelanggan->paket()->exists()) {
+        // Memeriksa apakah pelanggan memiliki paket
+        $memilikiPaket = $pelanggan->paket()->exists();
+
+        if ($memilikiPaket) {
             return redirect('/admin/pelanggan')
-                ->with('error', 'Pelanggan tidak dapat dihapus karena sudah memiliki data paket.');
+                ->with('error', 'Pelanggan tidak dapat dihapus karena masih memiliki riwayat pengiriman.');
         }
 
-        $pelanggan->delete();
+        DB::transaction(function () use ($pelanggan) {
+            $pelanggan->delete();
+        });
 
         return redirect('/admin/pelanggan')
             ->with('success', 'Pelanggan berhasil dihapus.');
