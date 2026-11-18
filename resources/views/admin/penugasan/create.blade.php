@@ -1,132 +1,88 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Tambah Penugasan Kurir</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 30px;
-            background: #f5f5f5;
-        }
+@extends('layouts.admin')
 
-        .container {
-            background: white;
-            max-width: 550px;
-            padding: 25px;
-            border-radius: 8px;
-        }
+@section('title', 'Tambah Penugasan Kurir')
 
-        label {
-            display: block;
-            margin-top: 15px;
-            margin-bottom: 7px;
-        }
+@section('content')
 
-        select {
-            width: 100%;
-            padding: 10px;
-            box-sizing: border-box;
-        }
-
-        button, a {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        button {
-            background: #198754;
-            color: white;
-        }
-
-        a {
-            background: #6c757d;
-            color: white;
-        }
-
-        .error {
-            color: red;
-            font-size: 14px;
-        }
-
-        .pesan {
-            background: #f8d7da;
-            color: #842029;
-            padding: 10px;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
-<body>
-
-<div class="container">
+<div class="container-fluid">
 
     <h2>Tambah Penugasan Kurir</h2>
 
     @if(session('error'))
-        <div class="pesan">{{ session('error') }}</div>
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
     @endif
 
     @if($errors->any())
-        <div class="pesan">
+        <div class="alert alert-danger">
             @foreach($errors->all() as $error)
                 <div>{{ $error }}</div>
             @endforeach
         </div>
     @endif
 
-    <form action="{{ route('admin.penugasan.store') }}" method="POST">
-        @csrf
+    <div class="card p-4 mt-3">
 
-        <label>Pilih Paket</label>
-        <select name="paket_id" required>
-            <option value="">-- Pilih Paket --</option>
+        <form action="{{ route('admin.penugasan.store') }}" method="POST">
+            @csrf
 
-            @foreach($paket as $item)
-                <option value="{{ $item->id }}"
-                    {{ old('paket_id') == $item->id ? 'selected' : '' }}>
-                    {{ $item->nomor_resi }} - {{ $item->nama_penerima }}
-                </option>
-            @endforeach
-        </select>
+            <div class="mb-3">
+                <label class="form-label">Pilih Paket</label>
 
-        @if($paket->isEmpty())
-            <small>Tidak ada paket berstatus Menunggu yang belum ditugaskan.</small>
-        @endif
+                <select name="paket_id" class="form-select" required>
+                    <option value="">-- Pilih Paket --</option>
 
-        <label>Pilih Kurir</label>
-        <select name="kurir_id" required>
-            <option value="">-- Pilih Kurir --</option>
+                    @foreach($paket as $item)
+                        <option value="{{ $item->id }}"
+                            {{ old('paket_id') == $item->id ? 'selected' : '' }}>
+                            {{ $item->nomor_resi }} - {{ $item->nama_penerima }}
+                        </option>
+                    @endforeach
+                </select>
 
-            @foreach($kurir as $item)
-                <option value="{{ $item->id }}"
-                    {{ old('kurir_id') == $item->id ? 'selected' : '' }}>
-                    {{ $item->nama }} - {{ $item->kode_kurir }}
-                </option>
-            @endforeach
-        </select>
+                @if($paket->isEmpty())
+                    <small class="text-danger">
+                        Tidak ada paket berstatus Transit yang belum ditugaskan.
+                    </small>
+                @endif
+            </div>
 
-        @if($kurir->isEmpty())
-            <small>Belum ada kurir aktif.</small>
-        @endif
+            <div class="mb-3">
+                <label class="form-label">Pilih Kurir</label>
 
-        <br>
+                <select name="kurir_id" class="form-select" required>
+                    <option value="">-- Pilih Kurir --</option>
 
-        <button type="submit"
-            {{ $paket->isEmpty() || $kurir->isEmpty() ? 'disabled' : '' }}>
-            Simpan Penugasan
-        </button>
+                    @foreach($kurir as $item)
+                        <option value="{{ $item->id }}"
+                            {{ old('kurir_id') == $item->id ? 'selected' : '' }}>
+                            {{ $item->nama }} - {{ $item->kode_kurir }}
+                        </option>
+                    @endforeach
+                </select>
 
-        <a href="{{ route('admin.penugasan.index') }}">Kembali</a>
-    </form>
+                @if($kurir->isEmpty())
+                    <small class="text-danger">
+                        Belum ada kurir aktif.
+                    </small>
+                @endif
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                {{ $paket->isEmpty() || $kurir->isEmpty() ? 'disabled' : '' }}>
+                Simpan Penugasan
+            </button>
+
+            <a href="{{ route('admin.penugasan.index') }}" class="btn btn-secondary">
+                Kembali
+            </a>
+
+        </form>
+
+    </div>
 
 </div>
 
-</body>
-</html>
+@endsection
