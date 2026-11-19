@@ -5,9 +5,15 @@
 
 @section('content')
 
-<div class="mb-4">
-    <h2>Data Kurir</h2>
-    <p>Daftar seluruh kurir Ekspedisi Kilat.</p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Data Kurir</h2>
+        <p>Daftar seluruh kurir Ekspedisi Kilat.</p>
+    </div>
+
+    <a href="{{ url('/admin/kurir/create') }}" class="btn btn-primary">
+        + Tambah Kurir
+    </a>
 </div>
 
 @if (session('success'))

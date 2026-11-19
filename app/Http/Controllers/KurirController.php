@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class KurirController extends Controller
 {
-    // Menampilkan semua data kurir
+    // Menampilkan data kurir
     public function index()
     {
         $kurir = User::where('role', 'kurir')->get();
@@ -26,81 +26,96 @@ class KurirController extends Controller
     {
         $request->validate([
             'nama' => 'required',
-            'kode_kurir' => 'required|unique:users,kode_kurir',
             'nomor_telepon' => 'nullable',
-            'password' => 'required|min:6',
+            'password' => 'required|min:6'
         ]);
 
-        User::create([
-            'nama' => $request->nama,
-            'kode_kurir' => $request->kode_kurir,
-            'nomor_telepon' => $request->nomor_telepon,
-            'password' => $request->password,
-            'role' => 'kurir',
-            'status_aktif' => true,
-            'wajib_ganti_password' => true,
-        ]);
+        // Menghitung jumlah kurir
+        $jumlah = User::where('role', 'kurir')->count() + 1;
+
+        // Membuat kode kurir
+        if ($jumlah < 10) {
+            $kode = 'KUR-00' . $jumlah;
+        } elseif ($jumlah < 100) {
+            $kode = 'KUR-0' . $jumlah;
+        } else {
+            $kode = 'KUR-' . $jumlah;
+        }
+
+        // Menyimpan data kurir
+        $kurir = new User();
+
+        $kurir->nama = $request->nama;
+        $kurir->kode_kurir = $kode;
+        $kurir->nomor_telepon = $request->nomor_telepon;
+        $kurir->password = $request->password;
+        $kurir->role = 'kurir';
+        $kurir->status_aktif = true;
+        $kurir->wajib_ganti_password = true;
+
+        $kurir->save();
 
         return redirect('/admin/kurir')
-            ->with('success', 'Akun kurir berhasil ditambahkan.');
+            ->with('success', 'Kurir berhasil ditambahkan.');
     }
 
     // Menampilkan form edit kurir
     public function edit($id)
     {
-        $kurir = User::where('role', 'kurir')
-            ->findOrFail($id);
+        $kurir = User::where('role', 'kurir')->findOrFail($id);
 
         return view('admin.kurir.edit', compact('kurir'));
     }
 
-    // Memperbarui data kurir
+    // Mengubah data kurir
     public function update(Request $request, $id)
     {
         $request->validate([
             'nama' => 'required',
             'kode_kurir' => 'required|unique:users,kode_kurir,' . $id,
-            'nomor_telepon' => 'nullable',
+            'nomor_telepon' => 'nullable'
         ]);
 
-        $kurir = User::where('role', 'kurir')
-            ->findOrFail($id);
+        $kurir = User::where('role', 'kurir')->findOrFail($id);
 
-        $kurir->update([
-            'nama' => $request->nama,
-            'kode_kurir' => $request->kode_kurir,
-            'nomor_telepon' => $request->nomor_telepon,
-        ]);
+        $kurir->nama = $request->nama;
+        $kurir->kode_kurir = $request->kode_kurir;
+        $kurir->nomor_telepon = $request->nomor_telepon;
+
+        $kurir->save();
 
         return redirect('/admin/kurir')
-            ->with('success', 'Data kurir berhasil diperbarui.');
+            ->with('success', 'Data kurir berhasil diubah.');
     }
 
-    // Mengubah status aktif kurir
+    // Mengaktifkan atau menonaktifkan kurir
     public function toggleStatus($id)
     {
-        $kurir = User::where('role', 'kurir')
-            ->findOrFail($id);
+        $kurir = User::where('role', 'kurir')->findOrFail($id);
 
-        $kurir->update([
-            'status_aktif' => !$kurir->status_aktif,
-        ]);
+        if ($kurir->status_aktif == true) {
+            $kurir->status_aktif = false;
+        } else {
+            $kurir->status_aktif = true;
+        }
+
+        $kurir->save();
 
         return redirect('/admin/kurir')
-            ->with('success', 'Status akun kurir berhasil diperbarui.');
+            ->with('success', 'Status kurir berhasil diubah.');
     }
-        // Reset password kurir
-        public function resetPassword($id)
-        {
-            $kurir = User::where('role', 'kurir')
-                ->findOrFail($id);
 
-            $kurir->update([
-                'password' => 'Kurir123!',
-                'wajib_ganti_password' => true,
-            ]);
+    // Reset password kurir
+    public function resetPassword($id)
+    {
+        $kurir = User::where('role', 'kurir')->findOrFail($id);
 
-            return redirect('/admin/kurir')
-                ->with('success', 'Password kurir berhasil direset.');
-        }
+        $kurir->password = 'Kurir123!';
+        $kurir->wajib_ganti_password = true;
+
+        $kurir->save();
+
+        return redirect('/admin/kurir')
+            ->with('success', 'Password kurir berhasil direset.');
+    }
 }

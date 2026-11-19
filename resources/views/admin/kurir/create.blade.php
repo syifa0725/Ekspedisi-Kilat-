@@ -1,62 +1,72 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Kurir - Ekspedisi Kilat</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+@extends('layouts.admin')
 
-    <nav class="navbar navbar-dark bg-primary px-4">
-        <span class="navbar-brand">Ekspedisi Kilat - Admin</span>
-    </nav>
+@section('title', 'Tambah Kurir')
 
-    <div class="container mt-4">
+@section('content')
 
-        <h2>Tambah Kurir</h2>
-        <p>Masukkan data kurir baru.</p>
+<div class="mb-4">
+    <h2>Tambah Kurir</h2>
+    <p>Masukkan data kurir baru.</p>
+</div>
 
-        <div class="card shadow-sm mt-4">
-            <div class="card-body">
+<div class="card shadow-sm">
+    <div class="card-body">
 
-                <form action="{{ url('/admin/kurir') }}" method="POST">
-                    @csrf
+        <form action="{{ url('/admin/kurir') }}" method="POST">
+            @csrf
 
-                    <div class="mb-3">
-                        <label class="form-label">Nama Kurir</label>
-                        <input type="text" name="nama" class="form-control" required>
-                    </div>
+            <div class="mb-3">
+                <label class="form-label">Nama Kurir</label>
+                <input type="text"
+                       name="nama"
+                       class="form-control"
+                       value="{{ old('nama') }}"
+                       required>
 
-                    <div class="mb-3">
-                        <label class="form-label">Kode Kurir</label>
-                        <input type="text" name="kode_kurir" class="form-control" placeholder="Contoh: KUR-001" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Nomor Telepon</label>
-                        <input type="text" name="nomor_telepon" class="form-control">
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Password Awal</label>
-                        <input type="password" name="password" class="form-control" required>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        Simpan Kurir
-                    </button>
-
-                    <a href="{{ url('/admin/kurir') }}" class="btn btn-secondary">
-                        Kembali
-                    </a>
-                </form>
-
+                @error('nama')
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
             </div>
-        </div>
+
+            <div class="mb-3">
+                <label class="form-label">Nomor Telepon</label>
+                <input type="text"
+                       name="nomor_telepon"
+                       class="form-control"
+                       value="{{ old('nomor_telepon') }}">
+
+                @error('nomor_telepon')
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password Awal</label>
+                <input type="password"
+                       name="password"
+                       class="form-control"
+                       required>
+
+                @error('password')
+                    <small class="text-danger">
+                        Password wajib diisi (minimal 6 karakter).
+                    </small>
+                @enderror
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Simpan Kurir
+            </button>
+
+            <a href="{{ url('/admin/kurir') }}"
+               class="btn btn-secondary">
+                Kembali
+            </a>
+
+        </form>
 
     </div>
+</div>
 
-</body>
-</html>
+@endsection
