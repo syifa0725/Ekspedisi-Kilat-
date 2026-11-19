@@ -43,6 +43,10 @@
         <a href="/admin/penugasan">
             Penugasan Kurir
         </a>
+        <a href="{{ route('admin.retur.index') }}"
+            class="{{ request()->routeIs('admin.retur.*') ? 'active' : '' }}">
+                Retur Paket
+            </a>
 
         <a href="/admin/setoran-cod">
             Setoran COD

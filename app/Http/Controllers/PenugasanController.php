@@ -21,10 +21,16 @@ class PenugasanController extends Controller
         return view('admin.penugasan.index', compact('penugasan'));
     }
 
-    // Menampilkan form tambah penugasan
+   // Menampilkan form tambah penugasan
     public function create()
     {
-        $paket = Paket::where('status', 'Transit')
+        $paket = Paket::where(function ($query) {
+                $query->where('status', 'Transit')
+                    ->orWhere(function ($query) {
+                        $query->where('status', 'Gagal Kirim')
+                            ->where('jumlah_gagal', '<', 2);
+                    });
+            })
             ->whereDoesntHave('penugasan', function ($query) {
                 $query->where('status_penugasan', 'Aktif');
             })
@@ -47,10 +53,16 @@ class PenugasanController extends Controller
 
         $paket = Paket::findOrFail($request->paket_id);
 
-        // Paket harus berstatus Transit
-        if ($paket->status !== 'Transit') {
+        // Paket harus berstatus Transit atau Gagal Kirim
+        if ($paket->status !== 'Transit' && $paket->status !== 'Gagal Kirim') {
             return back()->withInput()
-                ->with('error', 'Paket harus berstatus Transit.');
+                ->with('error', 'Paket harus berstatus Transit atau Gagal Kirim.');
+        }
+
+        // Paket yang sudah gagal 2 kali tidak boleh ditugaskan kembali
+        if ($paket->status === 'Gagal Kirim' && $paket->jumlah_gagal >= 2) {
+            return back()->withInput()
+                ->with('error', 'Paket sudah gagal 2 kali. Silakan proses retur.');
         }
 
         // Cek penugasan aktif
@@ -120,9 +132,23 @@ class PenugasanController extends Controller
             return back()->with('error', 'Penugasan ini sudah tidak aktif.');
         }
 
-        $penugasan->update([
-            'status_penugasan' => 'Dibatalkan',
-        ]);
+        // Mengubah status penugasan
+        $penugasan->status_penugasan = 'Dibatalkan';
+        $penugasan->save();
+
+        // Mengembalikan status paket menjadi Transit
+        $paket = Paket::findOrFail($penugasan->paket_id);
+        $paket->status = 'Transit';
+        $paket->save();
+
+        // Menyimpan riwayat perubahan status
+        $riwayat = new RiwayatStatus();
+        $riwayat->paket_id = $paket->id;
+        $riwayat->user_id = auth()->id();
+        $riwayat->status = 'Transit';
+        $riwayat->catatan = 'Penugasan kurir dibatalkan';
+        $riwayat->tanggal_waktu = now();
+        $riwayat->save();
 
         return back()->with('success', 'Penugasan berhasil dibatalkan.');
     }

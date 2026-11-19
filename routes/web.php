@@ -11,6 +11,7 @@ use App\Http\Controllers\RiwayatStatusController;
 use App\Http\Controllers\SetoranCodController;
 use App\Http\Controllers\ManajerController;
 use App\Http\Controllers\TarifController;
+use App\Http\Controllers\ReturController;
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -62,6 +63,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/penugasan/create', [PenugasanController::class, 'create'])->name('admin.penugasan.create');
     Route::post('/admin/penugasan', [PenugasanController::class, 'store'])->name('admin.penugasan.store');
     Route::delete('/admin/penugasan/{id}', [PenugasanController::class, 'destroy'])->name('admin.penugasan.destroy');
+});
+
+// Retur Paket
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/admin/retur', [ReturController::class, 'index'])
+        ->name('admin.retur.index');
+
+    Route::post('/admin/retur/{id}', [ReturController::class, 'store'])
+        ->name('admin.retur.store');
 });
 
 // Riwayat Pengiriman
