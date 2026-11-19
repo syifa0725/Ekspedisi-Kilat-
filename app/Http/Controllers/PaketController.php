@@ -222,14 +222,7 @@ class PaketController extends Controller
             ->with('success', 'Paket berhasil diperbarui.');
     }
 
-    // Menampilkan halaman form tambah paket
-    public function halamanCreate()
-    {
-        $pelanggan = Pelanggan::all();
-
-        return view('admin.paket.create', compact('pelanggan'));
-    }
-
+    
     // Menyimpan paket baru dari halaman Admin
     public function simpanPaket(
         Request $request,
@@ -245,9 +238,10 @@ class PaketController extends Controller
             'berat' => 'required|numeric|min:0.1',
             'jenis_layanan' => 'required|in:Reguler,Express',
             'nilai_cod' => 'nullable|numeric|min:0',
-            'metode_pembayaran' => 'required|in:Tunai,Transfer',
+            'metode_pembayaran' => 'required|in:Tunai,Transfer'
         ]);
 
+        // Mencari zona tujuan
         $hasilZona = $ekspedisiService->getZona($request->kota_tujuan);
 
         if (!$hasilZona || !isset($hasilZona['zona'])) {
@@ -257,6 +251,7 @@ class PaketController extends Controller
 
         $zona = $hasilZona['zona'];
 
+        // Menghitung ongkir
         $hasilTarif = $tarifService->hitungOngkir(
             $zona,
             $request->berat,
@@ -268,6 +263,7 @@ class PaketController extends Controller
                 ->withErrors(['berat' => 'Tarif untuk zona ini belum tersedia.']);
         }
 
+        // Mencari tarif zona
         $tarif = Tarif::where('zona', $zona)
             ->where('status_aktif', true)
             ->first();
@@ -277,51 +273,85 @@ class PaketController extends Controller
                 ->withErrors(['kota_tujuan' => 'Tarif zona tujuan belum tersedia.']);
         }
 
-        $nomorResi = 'PKE-' . now()->format('ymd') . '-' . str_pad(
-            Paket::whereDate('tanggal_masuk', today())->count() + 1,
-            4,
-            '0',
-            STR_PAD_LEFT
-        );
+        // Menghitung nomor resi
+        $jumlah = Paket::whereDate('tanggal_masuk', today())->count() + 1;
 
-        $nilaiCod = $request->nilai_cod ?? 0;
-        $biayaCod = $nilaiCod > 0
-            ? max(2000, $nilaiCod * 0.02)
-            : 0;
+        if ($jumlah < 10) {
+            $nomor = '000' . $jumlah;
+        } elseif ($jumlah < 100) {
+            $nomor = '00' . $jumlah;
+        } elseif ($jumlah < 1000) {
+            $nomor = '0' . $jumlah;
+        } else {
+            $nomor = $jumlah;
+        }
 
-        $paket = Paket::create([
-            'pelanggan_id' => $request->pelanggan_id,
-            'tarif_id' => $tarif->id,
-            'nomor_resi' => $nomorResi,
-            'nama_penerima' => $request->nama_penerima,
-            'telepon_penerima' => $request->telepon_penerima,
-            'alamat_penerima' => $request->alamat_penerima,
-            'kota_tujuan' => $request->kota_tujuan,
-            'zona' => $zona,
-            'berat' => $request->berat,
-            'berat_tagihan' => $hasilTarif['berat_tagihan'],
-            'jenis_layanan' => $request->jenis_layanan,
-            'ongkir' => $hasilTarif['ongkir'],
-            'nilai_cod' => $nilaiCod,
-            'biaya_cod' => $biayaCod,
-            'metode_pembayaran' => $request->metode_pembayaran,
-            'status' => 'Diterima',
-            'tanggal_masuk' => now(),
-        ]);
+        $nomorResi = 'PKE-' . now()->format('ymd') . '-' . $nomor;
 
-        RiwayatStatus::create([
-            'paket_id' => $paket->id,
-            'user_id' => auth()->id(),
-            'status' => 'Diterima',
-            'catatan' => 'Paket baru diterima',
-            'tanggal_waktu' => now(),
-        ]);
+        // Menghitung biaya COD
+        $nilaiCod = $request->nilai_cod;
+
+        if ($nilaiCod == null) {
+            $nilaiCod = 0;
+        }
+
+        $biayaCod = 0;
+
+        if ($nilaiCod > 0) {
+            $biayaCod = $nilaiCod * 0.02;
+
+            if ($biayaCod < 2000) {
+                $biayaCod = 2000;
+            }
+        }
+
+        // Membuat data paket
+        $paket = new Paket();
+
+        $paket->pelanggan_id = $request->pelanggan_id;
+        $paket->tarif_id = $tarif->id;
+        $paket->nomor_resi = $nomorResi;
+        $paket->nama_penerima = $request->nama_penerima;
+        $paket->telepon_penerima = $request->telepon_penerima;
+        $paket->alamat_penerima = $request->alamat_penerima;
+        $paket->kota_tujuan = $request->kota_tujuan;
+        $paket->zona = $zona;
+        $paket->berat = $request->berat;
+        $paket->berat_tagihan = $hasilTarif['berat_tagihan'];
+        $paket->jenis_layanan = $request->jenis_layanan;
+        $paket->ongkir = $hasilTarif['ongkir'];
+        $paket->nilai_cod = $nilaiCod;
+        $paket->biaya_cod = $biayaCod;
+        $paket->metode_pembayaran = $request->metode_pembayaran;
+        $paket->status = 'Diterima';
+        $paket->tanggal_masuk = now();
+
+        $paket->save();
+
+        // Menyimpan riwayat status
+        $riwayat = new RiwayatStatus();
+
+        $riwayat->paket_id = $paket->id;
+        $riwayat->user_id = auth()->id();
+        $riwayat->status = 'Diterima';
+        $riwayat->catatan = 'Paket baru diterima';
+        $riwayat->tanggal_waktu = now();
+
+        $riwayat->save();
 
         return redirect()
             ->route('admin.paket.index')
             ->with('success', 'Paket berhasil ditambahkan.');
     }
+        // Menampilkan halaman tambah paket
+    public function halamanCreate()
+    {
+        $pelanggan = Pelanggan::all();
 
+        return view('admin.paket.create', [
+            'pelanggan' => $pelanggan
+        ]);
+    }
     // Mengubah status paket menjadi Transit
     public function ubahStatusTransit($id)
     {
