@@ -13,17 +13,22 @@ Route::get('/user', function (Request $request) {
 
 // Login Kurir
 Route::post('/login', [AuthController::class, 'login']);
+// Ganti password Kurir
+Route::post('/ganti-password', [AuthController::class, 'changePassword'])
+    ->middleware('auth:sanctum');
+
+// Logout Kurir
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth:sanctum');
 
 // Menampilkan tugas kurir yang sedang login
 Route::get('/tugas-kurir', [TugasKurirController::class, 'index'])
-    ->middleware('auth:sanctum');
+    ->middleware(['auth:sanctum', 'wajib.ganti.password']);
 
-// Menampilkan data paket
-Route::get('/paket', [PaketController::class, 'index']);
-
-// Menyimpan paket baru
-Route::post('/paket', [PaketController::class, 'store']);
+// Menampilkan rekap COD kurir
+Route::get('/rekap-cod', [TugasKurirController::class, 'rekapCod'])
+    ->middleware(['auth:sanctum', 'wajib.ganti.password']);
 
 // Memperbarui status paket oleh kurir
 Route::post('/tugas-kurir/{id}/status', [TugasKurirController::class, 'updateStatus'])
-    ->middleware('auth:sanctum');
+    ->middleware(['auth:sanctum', 'wajib.ganti.password']);

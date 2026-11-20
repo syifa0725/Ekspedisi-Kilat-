@@ -39,6 +39,7 @@ class PenugasanController extends Controller
         $kurir = User::where('role', 'kurir')
             ->where('status_aktif', true)
             ->get();
+            
 
         return view('admin.penugasan.create', compact('paket', 'kurir'));
     }

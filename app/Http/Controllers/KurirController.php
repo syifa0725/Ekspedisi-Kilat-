@@ -28,7 +28,7 @@ class KurirController extends Controller
         $request->validate([
             'nama' => 'required|string|max:255',
             'nomor_telepon' => 'nullable|string|max:20',
-            'password' => 'required|string|min:6'
+            'password' => 'required|string|min:8'
         ]);
 
         // Membuat kode kurir otomatis

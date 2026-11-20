@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Paket;
 use App\Models\Retur;
+use App\Models\RiwayatStatus;
 
 class ReturController extends Controller
 {
@@ -17,12 +18,14 @@ class ReturController extends Controller
 
         return view('admin.retur.index', compact('paket'));
     }
+
     // Memproses paket retur
     public function store(Request $request, $id)
     {
         $request->validate([
-        'alasan' => 'required|string'
+            'alasan' => 'required|string'
         ]);
+
         $paket = Paket::findOrFail($id);
 
         if ($paket->status !== 'Gagal Kirim' || $paket->jumlah_gagal < 2) {
@@ -39,6 +42,15 @@ class ReturController extends Controller
         $paket->update([
             'status' => 'Retur'
         ]);
+
+        // Menyimpan riwayat perubahan status
+        $riwayat = new RiwayatStatus();
+        $riwayat->paket_id = $paket->id;
+        $riwayat->user_id = auth()->id();
+        $riwayat->status = 'Retur';
+        $riwayat->catatan = 'Paket diproses retur oleh admin';
+        $riwayat->tanggal_waktu = now();
+        $riwayat->save();
 
         return back()->with('success', 'Paket berhasil diproses retur.');
     }

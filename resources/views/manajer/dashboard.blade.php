@@ -1,4 +1,3 @@
-
 @extends('layouts.manajer')
 
 @section('title', 'Dashboard Manajer')

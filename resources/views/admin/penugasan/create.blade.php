@@ -1,4 +1,3 @@
-
 @extends('layouts.admin')
 
 @section('title', 'Tambah Penugasan Kurir')
@@ -37,14 +36,14 @@
                     @foreach($paket as $item)
                         <option value="{{ $item->id }}"
                             {{ old('paket_id') == $item->id ? 'selected' : '' }}>
-                            {{ $item->nomor_resi }} - {{ $item->nama_penerima }}
+                            {{ $item->nomor_resi }} - {{ $item->nama_penerima }} ({{ $item->status }})
                         </option>
                     @endforeach
                 </select>
 
                 @if($paket->isEmpty())
                     <small class="text-danger">
-                        Tidak ada paket berstatus Transit yang belum ditugaskan.
+                        Tidak ada paket Transit atau Gagal Kirim yang bisa ditugaskan.
                     </small>
                 @endif
             </div>

@@ -15,8 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Mendaftarkan middleware role
-        $middleware->alias([
-            'role' => RoleMiddleware::class,
+       $middleware->alias([
+        'role' => RoleMiddleware::class,
+        'wajib.ganti.password' => \App\Http\Middleware\WajibGantiPassword::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

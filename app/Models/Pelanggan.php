@@ -11,7 +11,8 @@ class Pelanggan extends Model
     protected $fillable = [
         'nama',
         'nomor_telepon',
-        'alamat'
+        'alamat',
+        'kota'
     ];
 
     public function paket()

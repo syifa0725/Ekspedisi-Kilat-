@@ -64,9 +64,8 @@ class TugasKurirController extends Controller
                 'status' => $request->status
             ]);
             //menambah jumlah kegagalan pengiriman
-            if($request->status === 'Gagal Kirim'){
-                $paket->jumlah_gagal = $paket->jumlah_gagal +1;
-                $paket->save();
+            if ($request->status === 'Gagal Kirim') {
+                $paket->increment('jumlah_gagal');
             }
 
             // Jika paket berhasil dikirim, tugas kurir selesai
@@ -90,4 +89,45 @@ class TugasKurirController extends Controller
             'data' => $paket->fresh()
         ], 200);
     }
+
+    // Menampilkan rekap COD milik kurir yang sedang login
+    public function rekapCod(Request $request)
+    {
+        $kurirId = $request->user()->id;
+
+        $paketCod = Penugasan::with(['paket.setoranCod'])
+        ->where('kurir_id', $kurirId)
+        ->where('status_penugasan', 'Selesai')
+        ->whereHas('paket', function ($query) {
+            $query->where('status', 'Terkirim')
+                ->where('nilai_cod', '>', 0);
+        })
+        ->orderByDesc('tanggal_penugasan')
+        ->get()
+        ->unique('paket_id')
+        ->values();
+
+        $sudahDisetor = $paketCod->filter(function ($tugas) {
+            return $tugas->paket->setoranCod !== null;
+        });
+
+        $belumDisetor = $paketCod->filter(function ($tugas) {
+            return $tugas->paket->setoranCod === null;
+        });
+
+        return response()->json([
+            'message' => 'Rekap COD berhasil ditampilkan.',
+            'data' => [
+                'jumlah_paket_cod' => $paketCod->count(),
+                'total_cod' => $paketCod->sum(fn ($tugas) => $tugas->paket->nilai_cod),
+                'total_sudah_disetor' => $sudahDisetor->sum(fn ($tugas) => $tugas->paket->setoranCod->jumlah_setoran),
+                'total_belum_disetor' => $belumDisetor->sum(fn ($tugas) => $tugas->paket->nilai_cod),
+                'paket_belum_disetor' => $belumDisetor->map(fn ($tugas) => [
+                    'nomor_resi' => $tugas->paket->nomor_resi,
+                    'nilai_cod' => $tugas->paket->nilai_cod,
+                ])->values(),
+            ]
+        ], 200);
+    }
+
 }

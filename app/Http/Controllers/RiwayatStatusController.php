@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Paket;
 use App\Models\RiwayatStatus;
+use App\Models\Penugasan;
 use Illuminate\Support\Facades\DB;
 
 class RiwayatStatusController extends Controller
@@ -33,6 +34,15 @@ class RiwayatStatusController extends Controller
             $paket->update([
                 'status' => $request->status,
             ]);
+
+            // Menyelesaikan penugasan kurir jika pengiriman berakhir
+            if (in_array($request->status, ['Terkirim', 'Gagal Kirim'])) {
+                Penugasan::where('paket_id', $paket->id)
+                    ->where('status_penugasan', 'Aktif')
+                    ->update([
+                        'status_penugasan' => 'Selesai',
+                    ]);
+            }
 
             RiwayatStatus::create([
                 'paket_id' => $paket->id,

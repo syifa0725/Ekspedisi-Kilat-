@@ -402,4 +402,50 @@ class PaketController extends Controller
             ->route('admin.paket.index')
             ->with('success', 'Paket berhasil dihapus.');
     }
+
+
+    // Menampilkan halaman cek resi publik
+    public function halamanCekResi()
+    {
+        return view('public.cek-resi');
+    }
+
+    // Mencari paket berdasarkan nomor resi
+    public function cekResi(Request $request)
+    {
+        $request->validate([
+            'nomor_resi' => 'required|string'
+        ]);
+
+        $paket = Paket::where(
+            'nomor_resi',
+            $request->nomor_resi
+        )->first();
+
+        if (!$paket) {
+            return back()
+                ->withInput()
+                ->with('error', 'Nomor resi tidak ditemukan.');
+        }
+
+        // Menyamarkan nomor telepon di server
+        $telepon = $paket->telepon_penerima;
+
+        $teleponDisamarkan = substr($telepon, 0, 7) . '****';
+
+        // Mengambil riwayat status tanpa data petugas
+        $riwayat = RiwayatStatus::where('paket_id', $paket->id)
+            ->orderBy('tanggal_waktu', 'asc')
+            ->get(['status', 'catatan', 'tanggal_waktu']);
+
+        return view('public.cek-resi', [
+            'hasil' => [
+                'nomor_resi' => $paket->nomor_resi,
+                'telepon' => $teleponDisamarkan,
+                'status' => $paket->status,
+                'riwayat' => $riwayat
+            ]
+        ]);
+    }
+
 }

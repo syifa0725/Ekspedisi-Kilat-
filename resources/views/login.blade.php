@@ -192,8 +192,7 @@
     <div class="login-container">
 
         <div class="login-left">
-            <div class="brand-icon">📦</div>
-
+            
             <div class="brand-name">
                 PRIANGAN<br>KILAT
             </div>
@@ -204,9 +203,6 @@
 
             <div class="brand-description">
                 Sistem Informasi Manajemen Ekspedisi
-                <br><br>
-                Solusi pengiriman paket yang mudah,
-                cepat, dan terpercaya.
             </div>
         </div>
 
@@ -254,12 +250,18 @@
                 </div>
 
                 <button type="submit" class="btn btn-login">
-                    Masuk ke Sistem
+                    Masuk
                 </button>
             </form>
 
+             <a href="{{ route('cek-resi.form') }}"
+               class="btn btn-outline-primary w-100 mt-3"
+               style="border-radius: 9px; padding: 12px; font-size: 14px; font-weight: 600;">
+                Cek Resi
+            </a>
+
             <div class="login-footer">
-                © 2026 Priangan Kilat Express
+                 2026 Priangan Kilat Express
                 <br>
                 Sistem Informasi Ekspedisi
             </div>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -101,6 +100,92 @@
             min-height: 100vh;
             padding: 32px;
         }
+
+
+    /* ===== CSS HALAMAN LAPORAN ===== */
+    .main-content h3 {
+        color: #45677D;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .main-content h5 {
+        color: #45677D;
+        font-weight: 600;
+    }
+
+    .main-content .card {
+        background: #FFFFFF;
+        border: 1px solid #E1E8ED;
+        border-radius: 12px;
+    }
+
+    .main-content .card h6 {
+        color: #8999A5;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .main-content .card h2 {
+        color: #4B9BC5;
+        font-weight: 700;
+        margin-top: 8px;
+    }
+
+    .main-content .form-label {
+        color: #617989;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .main-content .btn-primary {
+        background: #6CB9DF;
+        border-color: #6CB9DF;
+    }
+
+    .main-content .btn-primary:hover {
+        background: #4B9BC5;
+        border-color: #4B9BC5;
+    }
+
+    .main-content .table {
+        color: #617989;
+        vertical-align: middle;
+    }
+
+    .main-content .table thead th {
+        background: #E4F2F9;
+        color: #45677D;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+.main-content .table td,
+.main-content .table th {
+    padding: 12px;
+}
+
+.main-content .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: #F7FAFC;
+}
+
+.main-content .table-bordered {
+    border-color: #E1E8ED;
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0;
+        padding: 20px;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+}
+
     </style>
 </head>
 
@@ -124,6 +209,11 @@
             <a href="{{ route('manajer.tarif.index') }}"
                class="{{ request()->routeIs('manajer.tarif.*') ? 'active' : '' }}">
                 Zona dan Tarif
+            </a>
+
+            <a href="{{ route('manajer.laporan.index') }}"
+                class="{{ request()->routeIs('manajer.laporan.*') ? 'active' : '' }}">
+                Laporan
             </a>
         </div>
 

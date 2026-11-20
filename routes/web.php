@@ -12,6 +12,7 @@ use App\Http\Controllers\SetoranCodController;
 use App\Http\Controllers\ManajerController;
 use App\Http\Controllers\TarifController;
 use App\Http\Controllers\ReturController;
+use App\Http\Controllers\LaporanController;
 
 // Login
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -114,4 +115,12 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
 
     Route::put('/manajer/tarif/{id}/status', [TarifController::class, 'toggleStatus'])
         ->name('manajer.tarif.status');
+    Route::get('/manajer/laporan', [LaporanController::class, 'index'])
+    ->name('manajer.laporan.index');
 });
+// Cek resi publik
+Route::get('/cek-resi', [PaketController::class, 'halamanCekResi'])
+    ->name('cek-resi.form');
+
+Route::post('/cek-resi', [PaketController::class, 'cekResi'])
+    ->name('cek-resi.cari');

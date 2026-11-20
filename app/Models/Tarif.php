@@ -10,6 +10,7 @@ class Tarif extends Model
 
     protected $fillable = [
         'zona',
+        'nama_zona',
         'tarif_per_kg',
         'status_aktif'
     ];
